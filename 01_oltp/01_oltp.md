@@ -9,11 +9,13 @@
 | File | Task | Status |
 |---|---|---|
 | `scripts/oltp.sql` | H1 — 4 tables, one collation, index on `order_purchase_ts` | **done** |
-| `scripts/generate_sales.py` | H4 customers · H5 products and daily orders | **done** |
-| `scripts/load_batch.py` | H5 — load the CSV files into MySQL | **done** |
+| `scripts/generate_sales.py` | H4 customers · H5 products and daily orders; since 1-Dec-2026 it also loads them into MySQL directly (CSV files = backup, `--no-load` = files only) | **done** |
+| `scripts/load_batch.py` | H5 — load rows into MySQL (direct from `generate_sales.py`, or from the backup CSV files) | **done** |
 | `scripts/datadump.sh` | H5 — compressed, dated mysqldump in `backups/` | **done** |
 
 ## Steps
+
+> **Update 1-Dec-2026:** the sales DAG no longer hands CSV files from one step to the next. `generate_sales.py` builds the rows, saves them as CSV (a backup) and loads them into MySQL itself, in one transaction. The outputs below are the first file-based runs (October): the same steps run with `--no-load` and `load_batch.py`.
 
 > **Note (review of 3-Nov-2026):** the outputs below that show 3 products, 8 price rows or 108 sales lines were produced with the test seed (`05_etl/tests/fixtures/seed_mongo.py`, 8 hand-written offers), not with scraped data. Replace them with the outputs of a run on the real offers files before the final presentation. A review run on all the real daily files (27-Oct to 2-Nov-2026, 7,530 offers) gave: 7,508 price rows, **143 phones and 30 TVs on 2+ sites on 29-Oct** (the day with the three sites), 181 products sold by our store, 511 order items over 6 days. See `REVIEW_FIXES.md`.
 

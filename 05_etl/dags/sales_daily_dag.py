@@ -1,48 +1,46 @@
 """
 sales_daily_dag - synthetic sales of the day -> MySQL -> warehouse.   Task N6 (Eng. Nouran).
 
-  refresh reference data -> generate the day's orders (CSV) -> load them into MySQL -> incremental ETL to fact_sales
-  -> quality check -> refresh the materialized view of report 6
+  refresh reference data -> generate the day's orders and load them straight into MySQL -> incremental ETL to
+  fact_sales -> quality check -> refresh the materialized view of report 6
 
 The day: {{ ds }} = the start of the data interval = YESTERDAY for this daily DAG. Yesterday's orders are generated
 from yesterday's market prices, which prices_daily_dag loaded at 06:00 yesterday. The check uses the same day.
-Reference data (revised 3-Nov-2026 after the review): customers.csv is created once if missing; products.csv is
-rebuilt every run from the products found on 2+ sites (ids stay stable: P + product_key) and loaded into MySQL,
-so a fresh clone can run the DAG and new matched products start selling.
+Reference data (revised 3-Nov-2026 after the review): customers are made once (customers.csv); products are
+rebuilt every run from the products found on 2+ sites (ids stay stable: P + product_key); both go into MySQL, so a
+fresh clone can run the DAG and new matched products start selling.
+
+Changed 1-Dec-2026:
+  * direct load: generate_sales builds the rows and loads them into MySQL itself (load_batch.load_day_rows, one
+    transaction, idempotent). The CSV files in data/sales are a backup of what was loaded, not the hand-over between
+    two tasks. The tasks "generate_orders_csv" and "load_orders_mysql" became one task, "generate_and_load_orders".
+  * no subprocess: the tasks call the functions directly, so the full error message of a failure is now in the
+    Airflow log (Eng. Alberto's suggestion).
 """
-import subprocess
+import os
 import sys
 from datetime import timedelta
-from pathlib import Path
 
 import pendulum
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
-if "/opt/airflow/scripts" not in sys.path:
-    sys.path.insert(0, "/opt/airflow/scripts")
+os.environ.setdefault("SALES_DATA_DIR", "/opt/airflow/data/sales")      # the backup CSV folder, whatever the working folder
+for _path in ("/opt/airflow/scripts", "/opt/airflow/oltp"):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
-OLTP = "/opt/airflow/oltp"
 default_args = {"owner": "Nouran", "retries": 3, "retry_delay": timedelta(minutes=10), "email_on_failure": False}
 
 
-def _run(*args):
-    subprocess.run([sys.executable, *args], check=True, cwd="/opt/airflow")
-
-
 def _refresh_reference(**_):
-    if not Path("/opt/airflow/data/sales/customers.csv").exists():
-        _run(f"{OLTP}/generate_sales.py", "customers")
-    _run(f"{OLTP}/generate_sales.py", "products")
-    _run(f"{OLTP}/load_batch.py", "reference")
+    from generate_sales import refresh_reference
+    return refresh_reference()
 
 
-def _generate_orders(ds, **_):
-    _run(f"{OLTP}/generate_sales.py", "orders", ds)
-
-
-def _load_mysql(ds, **_):
-    _run(f"{OLTP}/load_batch.py", "day", ds)
+def _generate_and_load_orders(ds, **_):
+    from generate_sales import generate_orders
+    return generate_orders(ds)
 
 
 def _run_etl(**_):
@@ -81,7 +79,7 @@ def _refresh_report_view(**_):
 with DAG(
     dag_id="sales_daily_dag",
     default_args=default_args,
-    description="Generate the day's synthetic orders, load MySQL, then load fact_sales incrementally",
+    description="Generate the day's synthetic orders straight into MySQL, then load fact_sales incrementally",
     start_date=pendulum.datetime(2026, 10, 27, tz="Africa/Cairo"),
     schedule="0 8 * * *",          # 08:00 Cairo time, after prices_daily_dag (06:00)
     catchup=False,
@@ -89,10 +87,9 @@ with DAG(
     tags=["module-05", "sales"],
 ) as dag:
     reference = PythonOperator(task_id="refresh_reference_data", python_callable=_refresh_reference)
-    generate = PythonOperator(task_id="generate_orders_csv", python_callable=_generate_orders)
-    load_mysql = PythonOperator(task_id="load_orders_mysql", python_callable=_load_mysql)
+    generate_load = PythonOperator(task_id="generate_and_load_orders", python_callable=_generate_and_load_orders)
     etl = PythonOperator(task_id="extract_validate_transform_load", python_callable=_run_etl)
     check = PythonOperator(task_id="quality_check", python_callable=_quality_check)
     refresh = PythonOperator(task_id="refresh_report_view", python_callable=_refresh_report_view)
 
-    reference >> generate >> load_mysql >> etl >> check >> refresh
+    reference >> generate_load >> etl >> check >> refresh

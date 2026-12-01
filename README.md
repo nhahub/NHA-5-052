@@ -245,11 +245,7 @@ The 36 tasks, owners, due dates and dependencies are in the project tracker (sha
 
 ## Current Status
 
-Last updated: 28-Nov-2026
-Prices loaded: 31-Oct, 13, 14, 20, 23, 24, 25, 26, 27, 28-Nov (10 days, 9,356 rows).
-Products matched on 2+ sites: 120-136 per day (on the 6 days with all 3 sites).
-Sales loaded through 27-Nov: 652 order lines.
-Airflow screenshots: done (05_etl/images).
+Last updated: 24-Nov-2026 (the stack runs every day on the team's Azure VM; Power BI reads its warehouse). 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). Design approved by the instructor on 24-Oct-2026. Overlap test done on 25-Oct-2026.
 
 | Part | Status |
 |---|---|
@@ -266,11 +262,11 @@ Airflow screenshots: done (05_etl/images).
 
 ## How to Run
 
-1. Clone the repository and copy `.env.example` to `.env` (set `SCRAPER_CONTACT`).
-2. `docker compose up -d` — Airflow UI at http://localhost:8081.
+1. Clone the repository and copy `.env.example` to `.env` (set `SCRAPER_CONTACT` and `AIRFLOW_ADMIN_PASSWORD`).
+2. `docker compose up -d` — Airflow UI at http://localhost:8081 (user `admin`, the password you set in `.env`).
 3. Create the databases: `01_oltp/scripts/oltp.sql` (MySQL), `03_dwh/scripts/schema.sql` then `05_etl/scripts/etl_state.sql`, `05_etl/scripts/matching_views.sql` and `04_analytics/scripts/analysis_queries.sql` (PostgreSQL).
 4. Load offers into MongoDB (set `MONGO_USER` and `MONGO_PASSWORD` from `.env` first). The daily offers files are not stored in the repository (`data/` is in `.gitignore`): the scrapers (`python 02_nosql/scripts/scraper_<site>.py`) and `prices_daily_dag` write them to `data/offers/`. To try the pipeline without scraping, load the sample day in [`sample_data/offers/`](sample_data/offers/) (20-Nov-2026, the three sites): `python 02_nosql/scripts/mongo_load.py "sample_data/offers/offers_*.json"`.
-5. Unpause `prices_daily_dag` and `sales_daily_dag` in Airflow. The sales DAG creates `customers.csv` once and rebuilds `products.csv` from the products found on 2+ sites at every run.
+5. Unpause `prices_daily_dag` and `sales_daily_dag` in Airflow. The sales DAG creates the customers once and rebuilds the products from the products found on 2+ sites at every run, generates the day's orders and loads them straight into MySQL (the CSV files in `data/sales/` are a backup of what was loaded).
 6. Once a week: `python 05_etl/scripts/match_review.py export`, review the file, then `... import <file> --by "<name>" --apply-db` (see `05_etl/05_etl.md`).
 7. Open the Power BI dashboard `04_analytics/Dashboard/ecommerce_dashboard.pbix` (or the PDF next to it). It reads `localhost:5433` (the Docker warehouse; on the Azure VM, through a VS Code port forward) and is updated with *Home → Refresh*.
 

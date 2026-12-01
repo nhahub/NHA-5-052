@@ -1,9 +1,14 @@
 """
-generate_sales.py - synthetic sales of our store (CSV files for MySQL).
+generate_sales.py - synthetic sales of our store: built in memory, loaded straight into MySQL.
   Tasks H4 (customers) and H5 (products + daily orders) - Eng. Hussein.
 All data made here is SYNTHETIC (approved by the instructor on 22-Oct-2026); the products and market prices are real.
 
-Outputs (folder data/sales/, one set per run):
+Direct load (changed 1-Dec-2026): every command builds the rows, saves them as CSV files (a BACKUP of what was
+loaded) and loads the same rows into MySQL in batches, through load_batch.py (one transaction, idempotent).
+The CSV is no longer the hand-over between two steps. customers.csv and products.csv are also the generator's own
+list of customers and products: the orders are drawn from them.
+
+Backup files (folder data/sales/, one set per run; the folder can be changed with SALES_DATA_DIR):
   customers.csv                     customer_id, governorate, city, signup_date
   products.csv                      product_id, product_code, category, display_name,
                                     list_price_egp, is_active
@@ -14,6 +19,8 @@ Run:
   python generate_sales.py customers
   python generate_sales.py products            (needs dim_product + fact_price_daily in the warehouse: tasks N2, N3)
   python generate_sales.py orders 2026-10-27   (one day; the sales DAG calls this every day)
+  add --no-load to any of them to write the files only (nothing goes to MySQL)
+  python load_batch.py day 2026-10-27          reloads a day from its backup files
 
 Rules (data dictionary v4.1, OLTP_MySQL notes):
   * fixed random seed -> the same input gives the same files
@@ -24,10 +31,17 @@ Rules (data dictionary v4.1, OLTP_MySQL notes):
     so refreshing products.csv never renames products that already have orders (changed 3-Nov-2026)
 """
 import csv
+import os
 import random
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+
+
+class SalesError(RuntimeError):
+    """A step cannot run (missing input, no market prices yet). Raised, not sys.exit, so that Airflow shows the
+    message in its log and retries; the command line turns it into an exit message."""
+
 
 def get_postgres_dw_connection():
     """Lazy import: psycopg2 is only required by the products / orders subcommands."""
@@ -49,7 +63,7 @@ def get_postgres_dw_connection():
     return _get()
 
 SEED = 2026
-OUT = Path("data/sales")
+OUT = Path(os.getenv("SALES_DATA_DIR", "data/sales"))
 
 CONFIG = {
     "customers": 3000,
@@ -139,7 +153,7 @@ def make_products():
             """)
             prods = cur.fetchall()
             if not prods:
-                sys.exit("No products on 2+ sites in dim_product yet: run the price ETL (tasks N2, N3) first.")
+                raise SalesError("No products on 2+ sites in dim_product yet: run the price ETL (tasks N2, N3) first.")
             cur.execute("""
                 WITH latest AS (
                     SELECT product_key, MAX(date_key) AS last_day
@@ -258,36 +272,95 @@ def make_orders(day, customers, products, market_price, rng=None):
 # ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
-def main(argv):
+def _mysql():
+    """Lazy import of the loader (it needs mysql-connector only when we really load)."""
+    import load_batch
+    return load_batch, load_batch.get_mysql_connection()
+
+
+def refresh_reference(load=True):
+    """customers (made once, then read back from customers.csv) and products (rebuilt every run from the
+    warehouse) -> backup CSV files -> MySQL. Returns a short summary text."""
     OUT.mkdir(parents=True, exist_ok=True)
-    if argv[:1] == ["customers"]:
-        make_customers(rng=random.Random(SEED))
-    elif argv[:1] == ["products"]:
-        make_products()
-    elif argv[:1] == ["orders"] and len(argv) == 2:
-        day = date.fromisoformat(argv[1])
-        custs_path = OUT / "customers.csv"
-        prods_path = OUT / "products.csv"
-        if not custs_path.exists():
-            sys.exit(f"{custs_path} is missing: run 'generate_sales.py customers' first.")
-        if not prods_path.exists():
-            sys.exit(f"{prods_path} is missing: run 'generate_sales.py products' first (needs dim_product with 2+ site products).")
-        custs = read_csv(custs_path)
-        prods = read_csv(prods_path)
-        if not custs:
-            sys.exit("customers.csv is empty.")
-        if not prods:
-            sys.exit("products.csv is empty.")
-        pg_conn = get_postgres_dw_connection()
-        try:
-            prices = load_market_prices(pg_conn, day)
-        finally:
-            pg_conn.close()
-        if not prices:
-            sys.exit(f"No market prices in fact_price_daily for {day}: run the price ETL for that day first.")
-        make_orders(day, custs, prods, prices, rng=random.Random(f"{SEED}-{day}"))
-    else:
-        sys.exit(__doc__)
+    customers_path = OUT / "customers.csv"
+    customers = read_csv(customers_path) if customers_path.exists() else make_customers(rng=random.Random(SEED))
+    products = make_products()
+    if not load:
+        return f"files only: customers {len(customers)}, products {len(products)}"
+    load_batch, conn = _mysql()
+    try:
+        done = load_batch.load_reference_rows(conn, customers, products)
+    finally:
+        conn.close()
+    return f"reference loaded: customers {done['customers'][1]}/{done['customers'][0]}, " \
+           f"products {done['products'][1]}/{done['products'][0]} (new/given)"
+
+
+def generate_orders(day, load=True):
+    """One day of orders and items -> backup CSV files -> MySQL (orders and items in one transaction).
+    day: a date or 'YYYY-MM-DD'. Returns a short summary text."""
+    if not isinstance(day, date):
+        day = date.fromisoformat(str(day))
+    OUT.mkdir(parents=True, exist_ok=True)
+    custs_path = OUT / "customers.csv"
+    prods_path = OUT / "products.csv"
+    if not custs_path.exists():
+        raise SalesError(f"{custs_path} is missing: run 'generate_sales.py customers' first.")
+    if not prods_path.exists():
+        raise SalesError(f"{prods_path} is missing: run 'generate_sales.py products' first (needs dim_product with 2+ site products).")
+    custs = read_csv(custs_path)
+    prods = read_csv(prods_path)
+    if not custs:
+        raise SalesError("customers.csv is empty.")
+    if not prods:
+        raise SalesError("products.csv is empty.")
+    pg_conn = get_postgres_dw_connection()
+    try:
+        prices = load_market_prices(pg_conn, day)
+    finally:
+        pg_conn.close()
+    if not prices:
+        raise SalesError(f"No market prices in fact_price_daily for {day}: run the price ETL for that day first.")
+    orders, items = make_orders(day, custs, prods, prices, rng=random.Random(f"{SEED}-{day}"))
+    if not load:
+        return f"{day}: files only: orders {len(orders)}, order_items {len(items)}"
+    load_batch, conn = _mysql()
+    try:
+        done = load_batch.load_day_rows(conn, orders, items)
+    finally:
+        conn.close()
+    return f"{day}: orders {done['orders'][1]}/{done['orders'][0]}, " \
+           f"order_items {done['order_items'][1]}/{done['order_items'][0]} (new/given)"
+
+
+def main(argv):
+    load = "--no-load" not in argv
+    argv = [a for a in argv if a != "--no-load"]
+    try:
+        if argv[:1] == ["customers"]:
+            OUT.mkdir(parents=True, exist_ok=True)
+            rows = make_customers(rng=random.Random(SEED))
+            if load:
+                load_batch, conn = _mysql()
+                try:
+                    load_batch.load_reference_rows(conn, rows, [])
+                finally:
+                    conn.close()
+        elif argv[:1] == ["products"]:
+            OUT.mkdir(parents=True, exist_ok=True)
+            rows = make_products()
+            if load:
+                load_batch, conn = _mysql()
+                try:
+                    load_batch.load_reference_rows(conn, [], rows)
+                finally:
+                    conn.close()
+        elif argv[:1] == ["orders"] and len(argv) == 2:
+            print(generate_orders(argv[1], load=load))
+        else:
+            sys.exit(__doc__)
+    except SalesError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 #   Airflow (LocalExecutor) + MySQL (our store) + MongoDB (site offers) + PostgreSQL (warehouse)
 #   Passwords come from .env (copy .env.example to .env); the defaults below are for local use only.
 #
-# Start:  docker compose up -d        Airflow UI: http://localhost:8081  (admin / admin)
+# Start:  docker compose up -d        Airflow UI: http://localhost:8081  (user admin, password = AIRFLOW_ADMIN_PASSWORD in .env)
 # DBeaver: MySQL localhost:3306 | PostgreSQL warehouse localhost:5433 | MongoDB localhost:27017
 
 x-airflow-common:
@@ -162,13 +162,20 @@ services:
         mkdir -v -p /opt/airflow/{logs,dags,plugins,data}
         /entrypoint airflow version
         airflow db migrate
-        airflow users create \
-          --username admin --firstname admin --lastname admin \
-          --role Admin --email admin@example.com --password admin || true
+        # No default password: the admin user is created only when AIRFLOW_ADMIN_PASSWORD is set in .env.
+        # (An existing user keeps its password; to change it use: airflow users reset-password.)
+        if [ -n "$${AIRFLOW_ADMIN_PASSWORD}" ]; then
+          airflow users create \
+            --username admin --firstname admin --lastname admin \
+            --role Admin --email admin@example.com --password "$${AIRFLOW_ADMIN_PASSWORD}" || true
+        else
+          echo "AIRFLOW_ADMIN_PASSWORD is not set in .env: no Airflow admin user was created."
+        fi
         chown -R "${AIRFLOW_UID:-50000}:0" /opt/airflow/{logs,plugins,data}
     environment:
       <<: *airflow-common-env
       _PIP_ADDITIONAL_REQUIREMENTS: ''
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-}
     user: "0:0"
 
 volumes:

@@ -192,17 +192,19 @@ def test_prices_quality_check_does_not_use_ds():
 def test_sales_dag_declares_all_task_ids():
     ids = _task_ids(_parse(SALES))
     required = {
-        "generate_orders_csv", "load_orders_mysql",
+        "generate_and_load_orders",
         "extract_validate_transform_load", "quality_check",
     }
     missing = required - ids
     assert not missing, f"missing task_ids in sales_daily_dag: {missing}"
+    assert not ({"generate_orders_csv", "load_orders_mysql"} & ids), \
+        "the file hand-over tasks were replaced by generate_and_load_orders (1-Dec-2026)"
 
 
 def test_sales_dag_chain_is_linear():
     text = SALES.read_text(encoding="utf-8")
-    assert "generate >> load_mysql >> etl >> check" in text, \
-        "sales_daily_dag chain must be 'generate >> load_mysql >> etl >> check'"
+    assert "generate_load >> etl >> check" in text, \
+        "sales_daily_dag chain must be 'generate_load >> etl >> check'"
 
 
 def test_sales_dag_catchup_disabled():
@@ -247,22 +249,30 @@ def test_sales_run_etl_calls_automation_run_etl():
     assert "run_etl" in names, "_run_etl must call automation.run_etl()"
 
 
-def test_sales_generate_orders_calls_generate_sales_script():
+def test_sales_generate_and_load_calls_generate_orders_directly():
+    """The orders are generated and loaded by a function call (full error message in the Airflow log), not by subprocess."""
     tree = _parse(SALES)
-    fn = _function_defs(tree)["_generate_orders"]
-    src = ast.unparse(fn)
-    assert "_run(" in src and "generate_sales.py" in src, "_generate_orders must run generate_sales.py through _run(...)"
-    helper = ast.unparse(_function_defs(tree)["_run"])
-    assert "subprocess.run" in helper and "check=True" in helper, "_run must use subprocess.run(..., check=True)"
+    fn = _function_defs(tree)["_generate_and_load_orders"]
+    names = [n.func.id for n in ast.walk(fn)
+             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert "generate_orders" in names, "_generate_and_load_orders must call generate_sales.generate_orders()"
 
 
-def test_sales_load_mysql_calls_load_batch_script():
+def test_sales_refresh_reference_calls_refresh_reference_directly():
     tree = _parse(SALES)
-    fn = _function_defs(tree)["_load_mysql"]
-    src = ast.unparse(fn)
-    assert "_run(" in src and "load_batch.py" in src, "_load_mysql must run load_batch.py through _run(...)"
-    helper = ast.unparse(_function_defs(tree)["_run"])
-    assert "subprocess.run" in helper and "check=True" in helper, "_run must use subprocess.run(..., check=True)"
+    fn = _function_defs(tree)["_refresh_reference"]
+    names = [n.func.id for n in ast.walk(fn)
+             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert "refresh_reference" in names, "_refresh_reference must call generate_sales.refresh_reference()"
+
+
+def test_sales_dag_does_not_use_subprocess():
+    """Eng. Alberto: import the function instead of running a script (1-Dec-2026)."""
+    tree = _parse(SALES)
+    imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert "subprocess" not in imported, "sales_daily_dag must not import subprocess"
+    assert "subprocess.run" not in ast.unparse(tree), "sales_daily_dag must not call subprocess.run"
 
 
 def test_sales_refreshes_reference_and_report_view():
@@ -270,7 +280,7 @@ def test_sales_refreshes_reference_and_report_view():
     ids = _task_ids(_parse(SALES))
     assert {"refresh_reference_data", "refresh_report_view"} <= ids, ids
     text = SALES.read_text(encoding="utf-8")
-    assert "reference >> generate >> load_mysql >> etl >> check >> refresh" in text
+    assert "reference >> generate_load >> etl >> check >> refresh" in text
     assert "REFRESH MATERIALIZED VIEW mv_our_price_vs_market" in text
 
 

@@ -9,7 +9,7 @@
 | Pipeline | DAG | Flow | etl_state.pipeline |
 |---|---|---|---|
 | Prices | `dags/prices_daily_dag.py` (06:00 Cairo) | 3 scrapers (XPRS, Dream 2000, El Ghazawy) → MongoDB → validate + **match** + load `fact_price_daily` → quality check | `prices_daily` |
-| Sales | `dags/sales_daily_dag.py` (08:00 Cairo) | generate the day's orders → MySQL → incremental load `fact_sales` → quality check | `orders_incremental` |
+| Sales | `dags/sales_daily_dag.py` (08:00 Cairo) | generate the day's orders and load them straight into MySQL (the CSV files are a backup) → incremental load `fact_sales` → quality check | `orders_incremental` |
 
 Both commit facts and the `etl_state` row in one transaction; a failed run is recorded and re-raised (Airflow retries).
 
@@ -120,19 +120,7 @@ SELECT pipeline, status, batch_id, rows_in, rows_out, checksum FROM etl_state OR
 ```
 
 ### 4. DAGs (N5, N6)
-**Screenshots of the daily runs on the Azure VM (28-Nov-2026):** both DAGs run by themselves, with no manual trigger.
-
-| # | Screenshot | What it shows |
-|---|---|---|
-| 1 | ![DAG list](images/airflow_01_dags_list.png) | Both DAGs are active: 0 running, 0 failed. `prices_daily_dag` runs at 06:00 and `sales_daily_dag` at 08:00 (Cairo time). |
-| 2 | ![Prices grid](images/airflow_02_prices_grid.png) | Grid view of `prices_daily_dag`: 5 runs, all 6 tasks green, about 1 minute 8 seconds per run. |
-| 3 | ![Prices graph](images/airflow_03_prices_graph.png) | Graph view: three extract tasks in parallel, then `store_offers_mongodb`, `validate_match_load_prices` and `quality_check`. All `success`. |
-| 4 | ![Sales graph](images/airflow_04_sales_graph.png) | Graph view of `sales_daily_dag`: six tasks in a chain, all `success`. |
-| 5 | ![Audit log of one run](images/airflow_05_prices_run_audit_log.png) | Audit log of the run of 28-Nov: it started at 04:00:01 UTC (06:00 Cairo, the scheduled time) and all six tasks succeeded by 04:01:07. |
-
-Airflow names a run after the start of its data interval, so the run named `2026-11-27 04:00 UTC` is the one that started on 28-Nov at 04:00 UTC. Times in the Airflow screens are UTC; Cairo is UTC+2 in November.
-
-To see the loads of every run: `SELECT * FROM etl_state ORDER BY run_id DESC;`
+Screenshots: DAG list, graph view, a green run, the logs, and `SELECT * FROM etl_state ORDER BY run_id DESC;`.
 ```
 # sales_daily_dag test (proves the whole chain runs end-to-end with the real quality_check)
 airflow dags test sales_daily_dag "2026-10-31T08:00:00+02:00"
@@ -243,6 +231,8 @@ generate_orders_csv     (run 13-Nov)  14:14, 14:25 UP_FOR_RETRY   (no prices of 
 generate_orders_csv ... quality_check (run 31-Oct)  SUCCESS: Sales check OK for 2026-10-31: 104 rows, total_egp=2628129.41
 ```
 No orders were written for 1-Nov or 13-Nov, so `fact_sales` holds only 31-Oct (104 rows). Limitation found: the Airflow log shows only `returned non-zero exit status 1`, not the script's message, because the DAG runs `generate_sales.py` with `subprocess`; importing the function instead (as the instructor suggested) would put the message in the log.
+
+**Changed on 1-Dec-2026:** the DAG now calls the functions directly (no `subprocess`), so the full message of a failure is in the Airflow log, and `generate_sales.py` loads the orders into MySQL itself (one transaction, idempotent) instead of handing a CSV file to a second task. The tasks `generate_orders_csv` and `load_orders_mysql` became one task, `generate_and_load_orders` (the sales DAG has 5 tasks). The CSV files in `data/sales/` are a backup of what was loaded, and `load_batch.py` can reload them. The logs and screenshots above are from the earlier version, with the old task names.
 
 **Real warehouse after tests 4 to 6** (copy of 18-Nov-2026):
 ```
