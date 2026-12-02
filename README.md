@@ -284,7 +284,7 @@ Last updated: 2-Dec-2026 (the stack runs every day on the team's Azure VM; Power
 |---|---|---|
 | Mahmoud Dahroug | Team Leader & BI | Created, assigned and followed up the tasks; GitHub repository and documentation; Power BI dashboard; Azure virtual machine and automation; checked that the pipelines run and are connected |
 | Aya Elgarwany | Data Extraction & NoSQL | Scrapers and code, MongoDB (NoSQL), analytical SQL; reviewed the team leader's work |
-| Nouran Elshwehy | ETL & Orchestration | Docker, ETL, Airflow; also the OLTP database, the data warehouse and every task not covered by the other two members |
+| Nouran Elshwehy | ETL & Orchestration | Docker, ETL, Airflow; also the OLTP database, the data warehouse |
 
 ## Acknowledgements
 
