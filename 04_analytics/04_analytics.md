@@ -1,6 +1,6 @@
 # Module 4 — Analytics and Dashboard
 
-**Owners:** Eng. Hussein Saeed (SQL), Mahmoud Dahroug (Power BI)
+**Owners:** Aya Elgarwany (SQL), Mahmoud Dahroug (Power BI)
 
 > Fill each step with the command you ran, its output and a screenshot (`images/`).
 

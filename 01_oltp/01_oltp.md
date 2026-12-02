@@ -1,6 +1,6 @@
 # Module 1 — OLTP Database (MySQL): our store's sales
 
-**Owner:** Eng. Hussein Saeed · **Data:** synthetic (generated), based on real products and real market prices
+**Owner:** Eng. Nouran Elshwehy · **Data:** synthetic (generated), based on real products and real market prices
 
 > Fill each step with the command you ran, its output and a screenshot (`images/`).
 

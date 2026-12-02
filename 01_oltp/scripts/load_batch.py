@@ -1,5 +1,5 @@
 """
-load_batch.py - load data into MySQL ecommerce_oltp.        Task H5 (Eng. Hussein).
+load_batch.py - load data into MySQL ecommerce_oltp.        Task H5 (Nouran).
 
 Two ways in, one set of rules:
   * DIRECT (used by the sales DAG): generate_sales.py builds the rows in memory and calls load_reference_rows /

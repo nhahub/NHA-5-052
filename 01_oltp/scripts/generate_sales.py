@@ -1,6 +1,6 @@
 """
 generate_sales.py - synthetic sales of our store: built in memory, loaded straight into MySQL.
-  Tasks H4 (customers) and H5 (products + daily orders) - Eng. Hussein.
+  Tasks H4 (customers) and H5 (products + daily orders) - Nouran.
 All data made here is SYNTHETIC (approved by the instructor on 22-Oct-2026); the products and market prices are real.
 
 Direct load (changed 1-Dec-2026): every command builds the rows, saves them as CSV files (a BACKUP of what was

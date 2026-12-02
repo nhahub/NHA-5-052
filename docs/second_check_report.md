@@ -1,6 +1,6 @@
 ﻿# Second Check Report — Product Matching
 
-**Date:** 2026-10-31 · **Auditor:** Islam Hassan (component 3) · **Scope:** `05_etl/scripts/matching.py`, `05_etl/scripts/load_prices.py`, `dim_product`, `product_map`
+**Date:** 2026-10-31 · **Auditor:** Mahmoud Dahroug (component 3) · **Scope:** `05_etl/scripts/matching.py`, `05_etl/scripts/load_prices.py`, `dim_product`, `product_map`
 
 ## Methodology
 - Code review of `matching.py` (185 lines) and `load_prices.py` (167 lines)

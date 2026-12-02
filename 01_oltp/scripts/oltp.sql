@@ -1,4 +1,4 @@
--- oltp.sql - MySQL OLTP database of our store (synthetic sales).        Task H1 (Eng. Hussein).
+-- oltp.sql - MySQL OLTP database of our store (synthetic sales).        Task H1 (Nouran).
 -- Source of truth: docs/data_dictionary.xlsx, sheet OLTP_MySQL (types, keys, CHECK rules, notes).
 -- Run in DBeaver on the MySQL container (localhost:3306), as root or oltp_user.
 --

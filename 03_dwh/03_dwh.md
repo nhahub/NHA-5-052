@@ -1,6 +1,6 @@
 # Module 3 — Data Warehouse (PostgreSQL)
 
-**Owner:** Eng. Hussein Saeed
+**Owner:** Eng. Nouran Elshwehy
 
 > Fill each step with the command you ran, its output and a screenshot (`images/`).
 

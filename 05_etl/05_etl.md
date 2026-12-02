@@ -59,6 +59,8 @@ python 05_etl/scripts/match_review.py import data/review/match_review_2026-11-06
 ```
 `--apply-db` moves the offer and its past price rows to the chosen product at once; without it the change applies at the next price load. Commit `manual_matches.csv` to GitHub (it is the record of who checked what, and when).
 
+First real review (1-Dec-2026, on the Azure VM): the export listed 367 unmatched offers = 234 single-site products and 16 groups with a suggestion; after the check, 6 products (7 offers) were matched and recorded by Mahmoud (Samsung 43F6000 → 43F6000F, 32H5000 → 32H5000F, 85" 85U8000FU → 85U8000F; Oppo Reno 16F 8GB; Tecno Spark Slim 8/256), and the rest stay single-site products on purpose (precision over recall: when in doubt, do not merge).
+
 Test (6-Nov-2026, Aya's 13 daily files + a sample of 90 Elghazawy offers): the reviewer accepted XPRS `43F6000` → `43F6000F`; after the next load the offer stayed `manual` and the product was on 4 sites. Phones 75.9 % of offers matched, TVs 34.5 %.
 
 ## Steps
@@ -232,7 +234,9 @@ generate_orders_csv ... quality_check (run 31-Oct)  SUCCESS: Sales check OK for 
 ```
 No orders were written for 1-Nov or 13-Nov, so `fact_sales` holds only 31-Oct (104 rows). Limitation found: the Airflow log shows only `returned non-zero exit status 1`, not the script's message, because the DAG runs `generate_sales.py` with `subprocess`; importing the function instead (as the instructor suggested) would put the message in the log.
 
-**Changed on 1-Dec-2026:** the DAG now calls the functions directly (no `subprocess`), so the full message of a failure is in the Airflow log, and `generate_sales.py` loads the orders into MySQL itself (one transaction, idempotent) instead of handing a CSV file to a second task. The tasks `generate_orders_csv` and `load_orders_mysql` became one task, `generate_and_load_orders` (the sales DAG has 5 tasks). The CSV files in `data/sales/` are a backup of what was loaded, and `load_batch.py` can reload them. The logs and screenshots above are from the earlier version, with the old task names.
+**Changed on 1-Dec-2026:** the DAG now calls the functions directly (no `subprocess`), so the full message of a failure is in the Airflow log, and `generate_sales.py` loads the orders into MySQL itself (one transaction, idempotent) instead of handing a CSV file to a second task. The tasks `generate_orders_csv` and `load_orders_mysql` became one task, `generate_and_load_orders` (the sales DAG has 5 tasks). The CSV files in `data/sales/` are a backup of what was loaded, and `load_batch.py` can reload them. The logs above are from the earlier version, with the old task names; the Graph below is from the first scheduled run of the new version (run of 1-Dec-2026, started 2-Dec at 06:00 UTC / 08:00 Cairo): all 5 tasks `success`, and `generate_and_load_orders` wrote 90 orders and 118 order items ("direct load -> 90 rows in, 90 new in the table"; "118 rows in, 118 new in the table").
+
+![Sales DAG graph, run 1-Dec-2026](images/airflow_04_sales_graph.png)
 
 **Real warehouse after tests 4 to 6** (copy of 18-Nov-2026):
 ```

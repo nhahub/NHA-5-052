@@ -4,6 +4,10 @@ An end-to-end data engineering project that **integrates the prices of the same 
 
 > Graduation project — DEPI Data Engineering track. The module structure follows the reference repository [aymanibrahim/ecommerce](https://github.com/aymanibrahim/ecommerce).
 
+**Project at a glance:** [Info-graphic (PNG)](docs/DEPI_Project_Infographic.png) · [Info-graphic (PDF)](docs/DEPI_Project_Infographic.pdf)
+
+![Project info-graphic](docs/DEPI_Project_Infographic.png)
+
 ---
 
 ## Table of Contents
@@ -235,17 +239,17 @@ Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs and
 
 | Module | Owner | Guide |
 |---|---|---|
-| 1. OLTP database (MySQL) — our store, synthetic daily batches | Eng. Hussein Saeed | [01_oltp.md](01_oltp/01_oltp.md) |
+| 1. OLTP database (MySQL) — our store, synthetic daily batches | Eng. Nouran Elshwehy | [01_oltp.md](01_oltp/01_oltp.md) |
 | 2. NoSQL (MongoDB) — scrapers (Python files), daily offers | Eng. Aya Elgarwany | [02_nosql.md](02_nosql/02_nosql.md) |
-| 3. Data warehouse (PostgreSQL) — two facts, shared product dimension | Eng. Hussein Saeed | [03_dwh.md](03_dwh/03_dwh.md) |
-| 4. Analytics and dashboard — six reports, Power BI | Eng. Hussein Saeed, Mahmoud Dahroug | [04_analytics.md](04_analytics/04_analytics.md) |
+| 3. Data warehouse (PostgreSQL) — two facts, shared product dimension | Eng. Nouran Elshwehy | [03_dwh.md](03_dwh/03_dwh.md) |
+| 4. Analytics and dashboard — six reports, Power BI | Eng. Aya Elgarwany (SQL), Mahmoud Dahroug (Power BI) | [04_analytics.md](04_analytics/04_analytics.md) |
 | 5. ETL and pipelines — matching, price and sales loads, two DAGs | Eng. Nouran Elshwehy | [05_etl.md](05_etl/05_etl.md) |
 
 The 36 tasks, owners, due dates and dependencies are in the project tracker (shared with the team).
 
 ## Current Status
 
-Last updated: 24-Nov-2026 (the stack runs every day on the team's Azure VM; Power BI reads its warehouse). 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). Design approved by the instructor on 24-Oct-2026. Overlap test done on 25-Oct-2026.
+Last updated: 2-Dec-2026 (the stack runs every day on the team's Azure VM; Power BI reads its warehouse). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). Design approved by the instructor on 24-Oct-2026. Overlap test done on 25-Oct-2026.
 
 | Part | Status |
 |---|---|
@@ -256,9 +260,12 @@ Last updated: 24-Nov-2026 (the stack runs every day on the team's Azure VM; Powe
 | Scrapers, matching, price and sales ETL, generator, schemas, DAGs, SQL report views | Done — tested end to end on the real daily files of 27-Oct to 2-Nov-2026: 143 phones and 30 TVs on 2+ sites on 29-Oct |
 | Matching levels 2–3: crosswalk view, matching status view, manual matching tool (`match_review.py`) | Done (6-Nov-2026) |
 | El Ghazawy scraper (`scraper_elghazawy.py`) in place of Jumia | Done (8-Nov-2026), brand and price fixes and offline test 9-Nov; daily in Airflow on the Azure VM since 24-Nov |
-| Daily run on the Azure VM (Docker stack, `prices_daily_dag` 06:00 and `sales_daily_dag` 08:00 Cairo) | Running since 24-Nov-2026: prices of 31-Oct, 13, 14, 20, 23, 24-Nov loaded (4,887 rows; 134 products on 2+ sites on 20 and 24-Nov, the days with the three sites), sales of 31-Oct, 13, 20, 23-Nov |
+| Daily run on the Azure VM (Docker stack, `prices_daily_dag` 06:00 and `sales_daily_dag` 08:00 Cairo) | Running since 24-Nov-2026. Figures of 24-Nov: prices of 31-Oct, 13, 14, 20, 23, 24-Nov loaded (4,887 rows; 134 products on 2+ sites on 20 and 24-Nov, the days with the three sites), sales of 31-Oct, 13, 20, 23-Nov. Later days are loaded by the daily runs |
 | Power BI dashboard — six pages, one per report (`04_analytics/Dashboard/`, `.pbix` and PDF) | Done; reads the VM warehouse since 24-Nov-2026 — see [04_analytics.md](04_analytics/04_analytics.md) |
-| Module guides with real outputs, Airflow screenshots | To do |
+| Sales DAG with direct load: `sales_daily_dag` has 5 tasks, `generate_and_load_orders` loads MySQL in one transaction (1-Dec-2026) | Done — first scheduled run on 2-Dec: 5 of 5 tasks `success`; 90 orders and 118 order items of 1-Dec loaded (see [05_etl.md](05_etl/05_etl.md)) |
+| First manual matching review (level 3), 1-Dec-2026 | Done — 6 products (7 offers) recorded in `05_etl/config/manual_matches.csv`; the other unmatched products stay single-site on purpose |
+| Info-graphic (one slide, [PNG](docs/DEPI_Project_Infographic.png) / [PDF](docs/DEPI_Project_Infographic.pdf)) | Done (2-Dec-2026) |
+| Module guides with real outputs, Airflow screenshots | Partly done — five Airflow screenshots are in `05_etl/images/`; screenshots of the OLTP tables and the warehouse counts are still to be added |
 
 ## How to Run
 
@@ -270,17 +277,14 @@ Last updated: 24-Nov-2026 (the stack runs every day on the team's Azure VM; Powe
 6. Once a week: `python 05_etl/scripts/match_review.py export`, review the file, then `... import <file> --by "<name>" --apply-db` (see `05_etl/05_etl.md`).
 7. Open the Power BI dashboard `04_analytics/Dashboard/ecommerce_dashboard.pbix` (or the PDF next to it). It reads `localhost:5433` (the Docker warehouse; on the Azure VM, through a VS Code port forward) and is updated with *Home → Refresh*.
 
-> Detailed, tested steps will be completed in Week 4.
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Mahmoud Dahroug | Team Leader & BI |
-| Aya Elgarwany | Data Extraction & NoSQL |
-| Hussein Saeed | Database Engineer |
-| Nouran Elshwehy | ETL & Orchestration |
-| Islam Hassan | Documentation & Quality Support |
+| Member | Role | Main work |
+|---|---|---|
+| Mahmoud Dahroug | Team Leader & BI | Created, assigned and followed up the tasks; GitHub repository and documentation; Power BI dashboard; Azure virtual machine and automation; checked that the pipelines run and are connected |
+| Aya Elgarwany | Data Extraction & NoSQL | Scrapers and code, MongoDB (NoSQL), analytical SQL; reviewed the team leader's work |
+| Nouran Elshwehy | ETL & Orchestration | Docker, ETL, Airflow; also the OLTP database, the data warehouse and every task not covered by the other two members |
 
 ## Acknowledgements
 

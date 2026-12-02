@@ -1,4 +1,4 @@
--- schema.sql - PostgreSQL data warehouse ecommerce_dw.        Task H2 (Eng. Hussein).
+-- schema.sql - PostgreSQL data warehouse ecommerce_dw.        Task H2 (Nouran).
 -- Source of truth: docs/data_dictionary.xlsx, sheets Star_Schema, fact_price_daily, fact_sales, dim_product,
 --                  product_map, dim_site, dim_customer, dim_date (types, keys, CHECK rules, indexes, notes).
 -- Run in DBeaver on the warehouse (localhost:5433, database ecommerce_dw), then run 05_etl/scripts/etl_state.sql.
