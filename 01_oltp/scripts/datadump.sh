@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# datadump.sh - export the OLTP database with mysqldump.        Task H5 (Eng. Hussein).
+# datadump.sh - export the OLTP database with mysqldump.        Task H5 (Eng. Nouran).
 # Output: 01_oltp/backups/ecommerce_oltp_YYYY-MM-DD.sql.gz   (compressed, dated)
 # Run from the repository root:  bash 01_oltp/scripts/datadump.sh
 set -euo pipefail
