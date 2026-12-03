@@ -246,6 +246,16 @@ Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs and
 
 The 36 tasks, owners, due dates and dependencies are in the project tracker (shared with the team).
 
+## Deliverables
+
+| Deliverable | File |
+|---|---|
+| Source code | this repository |
+| Project documentation | [docs/Project_Documentation.pdf](docs/Project_Documentation.pdf) · [.docx](docs/Project_Documentation.docx) |
+| Presentation | [presentation/](presentation/) |
+| Infographic | [PNG](docs/DEPI_Project_Infographic.png) · [PDF](docs/DEPI_Project_Infographic.pdf) |
+| Proposal | [docs/proposal.pdf](docs/proposal.pdf) |
+
 ## Current Status
 
 Last updated: 3-Dec-2026 (final version for the 5-Dec-2026 defense; the stack runs daily on the team's Azure VM). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). The instructor approved the design on 24-Oct-2026. Overlap test done on 25-Oct-2026.
