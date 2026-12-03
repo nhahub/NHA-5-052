@@ -265,7 +265,7 @@ Last updated: 2-Dec-2026 (the stack runs every day on the team's Azure VM; Power
 | Sales DAG with direct load: `sales_daily_dag` has 5 tasks, `generate_and_load_orders` loads MySQL in one transaction (1-Dec-2026) | Done — first scheduled run on 2-Dec: 5 of 5 tasks `success`; 90 orders and 118 order items of 1-Dec loaded (see [05_etl.md](05_etl/05_etl.md)) |
 | First manual matching review (level 3), 1-Dec-2026 | Done — 6 products (7 offers) recorded in `05_etl/config/manual_matches.csv`; the other unmatched products stay single-site on purpose |
 | Info-graphic (one slide, [PNG](docs/DEPI_Project_Infographic.png) / [PDF](docs/DEPI_Project_Infographic.pdf)) | Done (2-Dec-2026) |
-| Module guides with real outputs, Airflow screenshots | Partly done — five Airflow screenshots are in `05_etl/images/`; screenshots of the OLTP tables and the warehouse counts are still to be added |
+| Module guides with real outputs, Airflow screenshots | Done — Airflow, OLTP and warehouse screenshots are in each module's images/ folder |
 
 ## How to Run
 
