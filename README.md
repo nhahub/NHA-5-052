@@ -227,10 +227,9 @@ ecommerce-data-pipeline/
 ├── 03_dwh/           # PostgreSQL: schema.sql, ERD
 ├── 04_analytics/     # analysis_queries.sql, Dashboard/ (Power BI .pbix and PDF)
 ├── 05_etl/           # matching.py, load_prices.py, automation.py, quality_checks.py, DAGs, config/ (matching lists)
-├── docs/             # data_dictionary.xlsx, proposal.pdf, architecture.png
-├── sample_data/      # one real day of offers (20-Nov-2026, XPRS · Dream 2000 · El Ghazawy) to test without scraping
-├── docker-compose.yaml · .env.example · requirements.txt · .gitignore
-└── README.md
+├── docs/             # Project_Documentation (.docx/.pdf),
+data_dictionary.xlsx, proposal.pdf, infographic, architecture diagrams
+├── presentation/     # Defense slides (PPTX and PDF)
 ```
 
 Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs and screenshots.
@@ -249,7 +248,7 @@ The 36 tasks, owners, due dates and dependencies are in the project tracker (sha
 
 ## Current Status
 
-Last updated: 2-Dec-2026 (the stack runs every day on the team's Azure VM; Power BI reads its warehouse). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). Design approved by the instructor on 24-Oct-2026. Overlap test done on 25-Oct-2026.
+Last updated: 3-Dec-2026 (final version for the 5-Dec-2026 defense; the stack runs daily on the team's Azure VM). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). The instructor approved the design on 24-Oct-2026. Overlap test done on 25-Oct-2026.
 
 | Part | Status |
 |---|---|
