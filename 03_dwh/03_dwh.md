@@ -181,6 +181,30 @@ erDiagram
         numeric  line_total_egp "quantity x unit price"
     }
 ```
+### 3. Row counts in the warehouse (VM, 3-Dec-2026)
+Run on `ecommerce_dw_VM` (PostgreSQL on the Azure VM). Counts change after every daily run.
+
+```sql
+SELECT 'dim_date' AS tbl, COUNT(*) AS rows FROM dim_date
+UNION ALL SELECT 'dim_site', COUNT(*) FROM dim_site
+UNION ALL SELECT 'dim_customer', COUNT(*) FROM dim_customer
+UNION ALL SELECT 'dim_product', COUNT(*) FROM dim_product
+UNION ALL SELECT 'product_map', COUNT(*) FROM product_map
+UNION ALL SELECT 'fact_price_daily', COUNT(*) FROM fact_price_daily
+UNION ALL SELECT 'fact_sales', COUNT(*) FROM fact_sales;
+```
+
+| table | rows |
+|---|---|
+| dim_date | 730 |
+| dim_site | 4 (3 active sites + the retired Jumia row) |
+| dim_customer | 3000 |
+| dim_product | 454 |
+| product_map | 1560 |
+| fact_price_daily | 14964 |
+| fact_sales | 1105 |
+
+![warehouse row counts](images/warehouse_row_counts.png)
 
 ## Deliverables
-- [x] `schema.sql` · [x] `images/erd.png` · [ ] screenshots of the tables and counts (to add)
+- [x] `schema.sql` · [x] `images/erd.png` · [ ] screenshots of the tables and counts
