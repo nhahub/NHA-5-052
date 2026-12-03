@@ -182,6 +182,39 @@ restored_customers | 3000
 Tables: customers, order_items, orders, products
 ```
 
+### 6. The database on the VM today (3-Dec-2026)
+The sales DAG loads this MySQL (container `ecommerce-mysql` on the team's Azure VM) every morning. DBeaver reaches it through the port that VS Code forwards from the VM (`localhost:3306`). The numbers below were taken on 3-Dec-2026 and grow with every daily run.
+
+```sql
+SELECT 'customers' AS tbl, COUNT(*) AS row_count FROM ecommerce_oltp.customers
+UNION ALL SELECT 'products', COUNT(*) FROM ecommerce_oltp.products
+UNION ALL SELECT 'orders', COUNT(*) FROM ecommerce_oltp.orders
+UNION ALL SELECT 'order_items', COUNT(*) FROM ecommerce_oltp.order_items;
+```
+
+| table | rows |
+|---|---|
+| customers | 3000 |
+| products | 179 |
+| orders | 891 |
+| order_items | 1105 |
+
+![row counts](images/oltp_row_counts.png)
+
+`order_items` (1105) is the same number as `fact_sales` in the warehouse, and `customers` (3000) the same as `dim_customer`. `products` (179) are the products our store sells; `dim_product` (454) also holds the competitors' products.
+
+Indexes on `orders` (`SHOW INDEX FROM ecommerce_oltp.orders;`): the primary key, `ix_orders_purchase_ts` on `order_purchase_ts` (the index required in H1) and `fk_orders_customer`.
+
+![indexes on orders](images/oltp_index_orders.png)
+
+Collation of the four tables (`information_schema.tables`): all `utf8mb4_0900_ai_ci`.
+
+![tables and collation](images/oltp_tables_collation.png)
+
+Export: `bash 01_oltp/scripts/datadump.sh` on the VM wrote `01_oltp/backups/ecommerce_oltp_2026-12-03.sql.gz` (50,863 bytes; the October dump was 21 KB). `zcat ... | grep -c '^CREATE TABLE'` gives 4.
+
+![dump on the VM](images/oltp_dump.png)
+
 ## Deliverables
 - [x] `oltp.sql` · [x] `generate_sales.py` · [x] `load_batch.py` · [x] `datadump.sh` + a dump in `backups/`
-- [ ] `images/` — tables, index, row counts, dump (screenshots to be added)
+- [x] `images/` — row counts, indexes, collation and dump on the VM (3-Dec-2026)
