@@ -103,14 +103,16 @@ Warehouse content on 24-Nov-2026:
 
 **Pages (one per report).**
 
-| Page | Source | Visual | Result on 24-Nov-2026 |
-|---|---|---|---|
-| 1 Cheapest site | `v_report1_cheapest_site` | clustered columns: category × site, `times_cheapest` (product-days) | phones: El Ghazawy cheapest 197 times, XPRS 151, Dream 2000 29; TVs: El Ghazawy 35, Dream 2000 6 |
-| 2 Price spread | `v_report2_price_spread` | table with Date, sorted by Difference %, totals off | one row per product and day (a product on several days is not summed) |
-| 3 Discounts | `v_report3_price_changes` | clustered columns: site × category, **Average** of `avg_discount_pct` (weekly values) | Dream 2000 phones 14.7%, TVs 9.4%; El Ghazawy phones 8.6%, TVs 9.8%; XPRS has no old prices |
-| 4 Stock | `v_report4_stock` | clustered columns: site × category, `in_stock_pct` | Dream 2000 phones 61%, TVs 95%; XPRS phones 56%, TVs 99% |
-| 5 Our sales | `v_report5_our_sales` | clustered bars: governorate × category, `revenue_egp` | 24 governorates; Cairo, Giza and Alexandria first |
-| 6 Our price vs market | `mv_our_price_vs_market` | clustered bars: brand, **Average** of `diff_vs_lowest_pct` | our price is above the lowest market price for every brand: Hisense +12.4% (highest), LG and Xiaomi +6.1%, Realme +0.2% (lowest) |
+## Result on 4-Dec-2026 (data 31 Oct – 4 Dec)
+
+| Page | What it shows | Result |
+|---|---|---|
+| 1 | Cheapest site (phones) | El Ghazawy 1,116 times, XPRS 285, Dream 2000 102 |
+| 2 | Price spread per product and day | Largest spread 81.7% (Xiaomi 15C Redmi 6/128, 31 Oct); TVs up to 53% (Samsung 32H5000F, 20 Nov) |
+| 3 | Average discount | Dream 2000 phones 15.1%, TVs 9.0%; El Ghazawy phones 8.4%, TVs 9.3% |
+| 4 | Products in stock | Dream 2000 phones 55%, TVs 95%; XPRS phones 45%, TVs 99% |
+| 5 | Our revenue by governorate (synthetic) | Top five: Giza, Cairo, Alexandria, Qalyubia, Dakahlia |
+| 6 | Our price above lowest market price (synthetic sales) | From 0.1% (TCL) to 10.0% (Tornado) |
 
 **Settings that matter.**
 - Reports 3, 4 and 5 use GROUPING SETS / ROLLUP / CUBE, so they contain subtotal rows with a blank site, category, governorate or week. Each visual has the filter *is not blank* on those columns; without it the subtotals are counted twice.
