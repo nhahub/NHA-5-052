@@ -260,7 +260,7 @@ The 36 tasks, owners, due dates and dependencies are in the project tracker (sha
 
 ## Current Status
 
-Last updated: 3-Dec-2026 (final version for the 5-Dec-2026 defense; the stack runs daily on the team's Azure VM). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). The instructor approved the design on 24-Oct-2026. Overlap test done on 25-Oct-2026.
+Last updated: 4-Dec-2026 (final version for the 5-Dec-2026 defense; the stack runs daily on the team's Azure VM). 1-Dec-2026: the sales DAG now has 5 tasks and loads the orders straight into MySQL; the manual matching tool was run for the first time (6 products, 7 offers); on 2-Dec the 06:00 UTC scheduled run of the new sales DAG finished with all 5 tasks `success`. 20-Nov-2026: Power BI dashboard added. 9-Nov-2026: Jumia replaced by El Ghazawy; all code in `.py` files; fixes after the technical review, see [REVIEW_FIXES.md](REVIEW_FIXES.md). The instructor approved the design on 24-Oct-2026. Overlap test done on 25-Oct-2026.
 
 | Part | Status |
 |---|---|
@@ -272,7 +272,7 @@ Last updated: 3-Dec-2026 (final version for the 5-Dec-2026 defense; the stack ru
 | Matching levels 2–3: crosswalk view, matching status view, manual matching tool (`match_review.py`) | Done (6-Nov-2026) |
 | El Ghazawy scraper (`scraper_elghazawy.py`) in place of Jumia | Done (8-Nov-2026), brand and price fixes and offline test 9-Nov; daily in Airflow on the Azure VM since 24-Nov |
 | Daily run on the Azure VM (Docker stack, `prices_daily_dag` 06:00 and `sales_daily_dag` 08:00 Cairo) | Running since 24-Nov-2026. Figures of 24-Nov: prices of 31-Oct, 13, 14, 20, 23, 24-Nov loaded (4,887 rows; 134 products on 2+ sites on 20 and 24-Nov, the days with the three sites), sales of 31-Oct, 13, 20, 23-Nov. Later days are loaded by the daily runs |
-| Power BI dashboard — six pages, one per report (`04_analytics/Dashboard/`, `.pbix` and PDF) | Done; reads the VM warehouse since 24-Nov-2026 — see [04_analytics.md](04_analytics/04_analytics.md) |
+| Power BI dashboard — six pages, one per report (`04_analytics/Dashboard/`, `.pbix` and PDF) | Done; reads the VM warehouse since 24-Nov-2026, last Refresh 4-Dec-2026 — see [04_analytics.md](04_analytics/04_analytics.md) |
 | Sales DAG with direct load: `sales_daily_dag` has 5 tasks, `generate_and_load_orders` loads MySQL in one transaction (1-Dec-2026) | Done — first scheduled run on 2-Dec: 5 of 5 tasks `success`; 90 orders and 118 order items of 1-Dec loaded (see [05_etl.md](05_etl/05_etl.md)) |
 | First manual matching review (level 3), 1-Dec-2026 | Done — 6 products (7 offers) recorded in `05_etl/config/manual_matches.csv`; the other unmatched products stay single-site on purpose |
 | Info-graphic (one slide, [PNG](docs/DEPI_Project_Infographic.png) / [PDF](docs/DEPI_Project_Infographic.pdf)) | Done (2-Dec-2026) |
