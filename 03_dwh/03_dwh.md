@@ -207,4 +207,4 @@ UNION ALL SELECT 'fact_sales', COUNT(*) FROM fact_sales;
 ![warehouse row counts](images/warehouse_row_counts.png)
 
 ## Deliverables
-- [x] `schema.sql` · [x] `images/erd.png` · [ ] screenshots of the tables and counts
+- [x] `schema.sql` · [x] `images/erd.png` · [x] screenshots of the tables and counts
