@@ -226,10 +226,12 @@ ecommerce-data-pipeline/
 ├── 02_nosql/         # MongoDB: common.py, scrapers (XPRS, Dream 2000, El Ghazawy; Jumia until 1-Nov), mongo_load.py, overlap_test.py, tests/
 ├── 03_dwh/           # PostgreSQL: schema.sql, ERD
 ├── 04_analytics/     # analysis_queries.sql, Dashboard/ (Power BI .pbix and PDF)
-├── 05_etl/           # matching.py, load_prices.py, automation.py, quality_checks.py, DAGs, config/ (matching lists)
-├── docs/             # Project_Documentation (.docx/.pdf),
-data_dictionary.xlsx, proposal.pdf, infographic, architecture diagrams
-├── presentation/     # Defense slides (PPTX and PDF)
+├── 05_etl/           # matching.py, load_prices.py, automation.py, quality_checks.py, DAGs, config/
+├── docs/             # Project_Documentation (.docx/.pdf), data_dictionary.xlsx, proposal.pdf, infographic, architecture diagrams
+├── Presentation/     # Defense_Presentation (.pptx/.pdf)
+├── sample_data/      # one real day of offers (20-Nov-2026) to test without scraping
+├── docker-compose.yaml · .env.example · requirements.txt · .gitignore
+└── README.md
 ```
 
 Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs and screenshots.
@@ -252,7 +254,7 @@ The 36 tasks, owners, due dates and dependencies are in the project tracker (sha
 |---|---|
 | Source code | this repository |
 | Project documentation | [docs/Project_Documentation.pdf](docs/Project_Documentation.pdf) · [.docx](docs/Project_Documentation.docx) |
-| Presentation | [presentation/](presentation/) |
+| Presentation | [Presentation/](Presentation/) |
 | Infographic | [PNG](docs/DEPI_Project_Infographic.png) · [PDF](docs/DEPI_Project_Infographic.pdf) |
 | Proposal | [docs/proposal.pdf](docs/proposal.pdf) |
 
