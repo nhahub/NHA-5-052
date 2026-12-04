@@ -2,7 +2,7 @@
 
 **Owner:** Eng. Nouran Elshwehy · **Data:** synthetic (generated), based on real products and real market prices
 
-> Fill each step with the command you ran, its output and a screenshot (`images/`).
+> Fill each step with the command you ran, its output and a screenshot (`Images/`).
 
 ## Files
 
@@ -199,22 +199,22 @@ UNION ALL SELECT 'order_items', COUNT(*) FROM ecommerce_oltp.order_items;
 | orders | 891 |
 | order_items | 1105 |
 
-![row counts](images/oltp_row_counts.png)
+![row counts](Images/oltp_row_counts.png)
 
 `order_items` (1105) is the same number as `fact_sales` in the warehouse, and `customers` (3000) the same as `dim_customer`. `products` (179) are the products our store sells; `dim_product` (454) also holds the competitors' products.
 
 Indexes on `orders` (`SHOW INDEX FROM ecommerce_oltp.orders;`): the primary key, `ix_orders_purchase_ts` on `order_purchase_ts` (the index required in H1) and `fk_orders_customer`.
 
-![indexes on orders](images/oltp_index_orders.png)
+![indexes on orders](Images/oltp_index_orders.png)
 
 Collation of the four tables (`information_schema.tables`): all `utf8mb4_0900_ai_ci`.
 
-![tables and collation](images/oltp_tables_collation.png)
+![tables and collation](Images/oltp_tables_collation.png)
 
 Export: `bash 01_oltp/scripts/datadump.sh` on the VM wrote `01_oltp/backups/ecommerce_oltp_2026-12-03.sql.gz` (50,863 bytes; the October dump was 21 KB). `zcat ... | grep -c '^CREATE TABLE'` gives 4.
 
-![dump on the VM](images/oltp_dump.png)
+![dump on the VM](Images/oltp_dump.png)
 
 ## Deliverables
 - [x] `oltp.sql` · [x] `generate_sales.py` · [x] `load_batch.py` · [x] `datadump.sh` + a dump in `backups/`
-- [x] `images/` — row counts, indexes, collation and dump on the VM (3-Dec-2026)
+- [x] `Images/` — row counts, indexes, collation and dump on the VM (3-Dec-2026)
