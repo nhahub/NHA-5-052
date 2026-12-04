@@ -79,7 +79,7 @@ Two fact tables share the same product and date dimensions:
 
 ![Data warehouse ERD](docs/erd_dw.png)
 
-The image shows every column and key of the 8 tables. The diagram below shows the main columns only; every column, type and CHECK rule is in [`03_dwh/scripts/schema.sql`](03_dwh/scripts/schema.sql) and the [data dictionary](docs/data_dictionary.xlsx). The dashed line is a logical link: a price row and its `product_map` row share `site_key` + `site_product_id`, but there is no foreign key between them.
+The image shows every column and key of the 8 tables. The diagram below shows the main columns only; every column, type, and CHECK rule is in [`03_dwh/scripts/schema.sql`](03_dwh/scripts/schema.sql) and the [data dictionary](docs/data_dictionary.xlsx). The dashed line is a logical link: a price row and its `product_map` row share `site_key` + `site_product_id`, but there is no foreign key between them.
 
 ```mermaid
 erDiagram
@@ -234,7 +234,7 @@ ecommerce-data-pipeline/
 └── README.md
 ```
 
-Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs and screenshots.
+Each module folder has a guide (`0X_*.md`) with the steps, commands, outputs, and screenshots.
 
 ## Project Phases
 
@@ -300,5 +300,5 @@ Last updated: 3-Dec-2026 (final version for the 5-Dec-2026 defense; the stack ru
 ## Acknowledgements
 
 - Reference structure: [aymanibrahim/ecommerce](https://github.com/aymanibrahim/ecommerce) (IBM Data Engineering Capstone).
-- Prices: public product data of XPRS, Dream 2000, El Ghazawy and Jumia Egypt (27-Oct to 1-Nov-2026), collected for educational use under each site's robots.txt.
+- Prices: public product data from XPRS, Dream 2000, El Ghazawy, and Jumia Egypt (27-Oct to 1-Nov-2026), collected for educational use under each site's robots.txt.
 - Sales data of "our store" is synthetic and is labelled as such in every report.
