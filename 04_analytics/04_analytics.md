@@ -86,7 +86,7 @@ The three example rows confirm the SQL reports work: our average unit price per 
 
 **Data used (24-Nov-2026).** The dashboard reads the warehouse of the Docker stack that runs on the team's Azure VM (`depi-nah5-vm`, Ubuntu 24.04), where `prices_daily_dag` (06:00 Cairo) and `sales_daily_dag` (08:00 Cairo) run every day. The warehouse port is not open to the internet: VS Code Remote-SSH forwards it to the laptop (Ports → Forward a Port → `5433`), so Power BI connects to `localhost:5433`, database `ecommerce_dw`, user `dw_user` (password from the VM's `.env`).
 
-Warehouse content on 24-Nov-2026:
+Warehouse content on 4-Dec-2026 (prices up to 4-Dec; the dashes mean that number was not queried for that day):
 
 | Day | fact_price_daily (XPRS · Dream 2000 · El Ghazawy) | Products on 2+ sites | fact_sales (order lines) |
 |---|---|---|---|
@@ -95,24 +95,32 @@ Warehouse content on 24-Nov-2026:
 | 14-Nov | 350 (0 · 0 · 350) | — | — |
 | 20-Nov | 1,202 (259 · 594 · 349) | 134 | 103 |
 | 23-Nov | 358 (0 · 0 · 358) | — | 65 |
-| 24-Nov | 1,212 (259 · 595 · 358) | 134 | (08:00 run of 25-Nov) |
+| 24-Nov | 1,231 (259 · 605 · 367) | 136 | 100 |
+| 25-Nov | 1,179 (259 · 567 · 353) | 129 | 66 |
+| 26-Nov | 1,121 (261 · 496 · 364) | 123 | 64 |
+| 27-Nov | 1,055 (261 · 436 · 358) | 120 | 63 |
+| 28-Nov | 1,095 (261 · 481 · 353) | 121 | — |
+| 29-Nov | 1,152 (261 · 537 · 354) | — | — |
+| 30-Nov | 1,106 (261 · 490 · 355) | — | — |
+| 1-Dec | 1,065 (261 · 455 · 349) | — | 118 |
+| 2-Dec | 1,123 (261 · 510 · 352) | — | — |
+| 3-Dec | 1,162 | — | — |
+| 4-Dec | 1,159 | — | — |
 
-20-Nov and 24-Nov are the days with the three sites, so El Ghazawy is compared with XPRS and Dream 2000. `mv_our_price_vs_market`: 247 rows.
+Total: 16,123 price rows in 16 days. `mv_our_price_vs_market`: 852 rows.
 
 **Connection.** Power BI Desktop → Get data → PostgreSQL database → server / `ecommerce_dw` → Import. The five report views were selected in the Navigator. `mv_our_price_vs_market` is a materialized view and does not appear in the Navigator, so it was imported with *Advanced options → SQL statement*: `SELECT * FROM public.mv_our_price_vs_market`. To change the server: Transform data → Data source settings → Change Source, then Edit Permissions → Credentials.
 
 **Pages (one per report).**
 
-## Result on 4-Dec-2026 (data 31 Oct – 4 Dec)
-
-| Page | What it shows | Result |
-|---|---|---|
-| 1 | Cheapest site (phones) | El Ghazawy 1,116 times, XPRS 285, Dream 2000 102 |
-| 2 | Price spread per product and day | Largest spread 81.7% (Xiaomi 15C Redmi 6/128, 31 Oct); TVs up to 53% (Samsung 32H5000F, 20 Nov) |
-| 3 | Average discount | Dream 2000 phones 15.1%, TVs 9.0%; El Ghazawy phones 8.4%, TVs 9.3% |
-| 4 | Products in stock | Dream 2000 phones 55%, TVs 95%; XPRS phones 45%, TVs 99% |
-| 5 | Our revenue by governorate (synthetic) | Top five: Giza, Cairo, Alexandria, Qalyubia, Dakahlia |
-| 6 | Our price above lowest market price (synthetic sales) | From 0.1% (TCL) to 10.0% (Tornado) |
+| Page | Source | Visual | Result on 4-Dec-2026 |
+|---|---|---|---|
+| 1 Cheapest site | `v_report1_cheapest_site` | clustered columns: category × site, `times_cheapest` (product-days) | phones: El Ghazawy cheapest 1,116 times, XPRS 285, Dream 2000 102; TVs: El Ghazawy 211, Dream 2000 17, XPRS 3 |
+| 2 Price spread | `v_report2_price_spread` | table with Date, sorted by Difference %, totals off | one row per product and day (a product on several days is not summed); largest spread 81.7% (Xiaomi 15C Redmi 6/128, 31-Oct) |
+| 3 Discounts | `v_report3_price_changes` | clustered columns: site × category, **Average** of `avg_discount_pct` (weekly values) | Dream 2000 phones 15.1%, TVs 9.0%; El Ghazawy phones 8.4%, TVs 9.3%; XPRS has no old prices |
+| 4 Stock | `v_report4_stock` | clustered columns: site × category, `in_stock_pct` | Dream 2000 phones 55%, TVs 95%; XPRS phones 45%, TVs 99% |
+| 5 Our sales | `v_report5_our_sales` | clustered bars: governorate × category, `revenue_egp` | 27 governorates; Giza, Cairo and Alexandria first |
+| 6 Our price vs market | `mv_our_price_vs_market` | clustered bars: brand, **Average** of `diff_vs_lowest_pct` | our price is above the lowest market price for every brand: Tornado +10.0% (highest), Haier +9.4%, TCL +0.1% (lowest) |
 
 **Settings that matter.**
 - Reports 3, 4 and 5 use GROUPING SETS / ROLLUP / CUBE, so they contain subtotal rows with a blank site, category, governorate or week. Each visual has the filter *is not blank* on those columns; without it the subtotals are counted twice.
@@ -124,4 +132,4 @@ Warehouse content on 24-Nov-2026:
 
 ## Deliverables
 - [x] `analysis_queries.sql` · [x] `Dashboard/ecommerce_dashboard.pbix` · [x] `Dashboard/ecommerce_dashboard.pdf` (one page per report)
-- [x] Connected to the daily warehouse on the Azure VM (24-Nov-2026) · [ ] last Refresh and PDF before the final presentation
+- [x] Connected to the daily warehouse on the Azure VM (24-Nov-2026) · [x] last Refresh and PDF before the final presentation (4-Dec-2026)
