@@ -228,7 +228,7 @@ ecommerce-data-pipeline/
 ├── 04_analytics/     # analysis_queries.sql, Dashboard/ (Power BI .pbix and PDF)
 ├── 05_etl/           # matching.py, load_prices.py, automation.py, quality_checks.py, DAGs, config/
 ├── docs/             # Project_Documentation (.docx/.pdf), data_dictionary.xlsx, proposal.pdf, infographic, architecture diagrams
-├── Presentation/     # Defense_Presentation (.pptx/.pdf)
+├── Presentation/     # Defense presentation (.pptx/.pdf)
 ├── sample_data/      # one real day of offers (20-Nov-2026) to test without scraping
 ├── docker-compose.yaml · .env.example · requirements.txt · .gitignore
 └── README.md
